@@ -4,6 +4,7 @@ import { MENTION_NONE } from '../constants/safeMentions.js';
 import { NAME_INTRO_TRIGGERS } from '../constants/triggers.js';
 import { DIRECTED_GREETING_PREFIXES, HELLO_TRIGGER } from '../constants/phrases.js';
 import { TEXT_TRIGGERS } from '../constants/replies.js';
+import { listFriendTriggers } from '../services/friendTriggerStore.js';
 
 export const data = new SlashCommandBuilder()
 	.setName('list-triggers')
@@ -16,11 +17,24 @@ function formatInline(items) {
 export async function execute(interaction) {
 	const textTriggers = TEXT_TRIGGERS.map((t) => t.match);
 
+	/** @type {string[]} */
+	let friendPatterns = [];
+	if (interaction.guildId) {
+		try {
+			const rows = await listFriendTriggers(interaction.guildId);
+			friendPatterns = rows.filter((r) => r.enabled).map((r) => r.pattern);
+		}
+		catch (err) {
+			console.error('list-triggers friend load failed:', err);
+		}
+	}
+
 	const sections = [
 		'**Slash (anyone):** `/cat` · `/joke` · `/roll` · `/spell` · `/monster`',
 		`**Hello**: exact \`${HELLO_TRIGGER}\``,
 		`**Greeting joke-bot**: ${formatInline(DIRECTED_GREETING_PREFIXES)} + (mention or “joke bot”)`,
 		`**Name intro**: ${formatInline(NAME_INTRO_TRIGGERS)} + a name`,
+		`**Friend triggers (DB)**: ${friendPatterns.length} for this server`,
 		`**Keyword replies**: ${textTriggers.length} triggers (single words: whole-word; phrases: substring)`,
 	];
 
@@ -28,10 +42,16 @@ export async function execute(interaction) {
 		.setTitle('Joke Bot — message triggers')
 		.setColor(0x57F287)
 		.setDescription(sections.join('\n'))
-		.addFields({
-			name: 'Keyword triggers',
-			value: textTriggers.map((t) => `\`${t}\``).join(' · ').slice(0, 1024) || '_None_',
-		})
+		.addFields(
+			{
+				name: 'Friend triggers',
+				value: friendPatterns.map((t) => `\`${t}\``).join(' · ').slice(0, 1024) || '_None for this server — admins: `/friend-trigger add`_',
+			},
+			{
+				name: 'Keyword triggers',
+				value: textTriggers.map((t) => `\`${t}\``).join(' · ').slice(0, 1024) || '_None_',
+			},
+		)
 		.setFooter({ text: 'These are message-based triggers, not slash commands.' });
 
 	await interaction.reply({ embeds: [embed], flags: EPHEMERAL, allowedMentions: MENTION_NONE });

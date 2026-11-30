@@ -1,5 +1,6 @@
 import * as help from './help.js';
 import * as listTriggers from './listTriggers.js';
+import * as friendTrigger from './friendTrigger.js';
 import * as cat from './cat.js';
 import * as joke from './joke.js';
 import * as roll from './roll.js';
@@ -13,7 +14,7 @@ import { MENTION_NONE } from '../constants/safeMentions.js';
 /** @typedef {{ data: import('discord.js').SlashCommandBuilder, execute: (interaction: import('discord.js').ChatInputCommandInteraction) => Promise<void> }} SlashCommandModule */
 
 /** @type {SlashCommandModule[]} */
-const modules = [help, listTriggers, cat, joke, roll, spell, monster, timer, checkDndAvailability];
+const modules = [help, listTriggers, friendTrigger, cat, joke, roll, spell, monster, timer, checkDndAvailability];
 
 const byName = new Map(modules.map((m) => [m.data.name, m]));
 

@@ -29,3 +29,12 @@ export const SLASH_RATE_MAX_PER_USER = 18;
 /** Per-user message-handler work (incoming messages we process per window). */
 export const MESSAGE_HANDLER_RATE_WINDOW_MS = 10_000;
 export const MESSAGE_HANDLER_RATE_MAX_PER_USER = 35;
+
+/** Friend-trigger (DB) caps — anti abuse for admin seeding. */
+export const FRIEND_TRIGGER_MAX_PER_GUILD = 50;
+export const FRIEND_TRIGGER_MAX_REPLIES = 20;
+export const FRIEND_TRIGGER_PATTERN_MIN = 3;
+export const FRIEND_TRIGGER_PATTERN_MAX = 64;
+export const FRIEND_TRIGGER_REPLY_MAX = 300;
+export const FRIEND_TRIGGER_MUTATE_COOLDOWN_MS = 15_000;
+export const FRIEND_TRIGGER_CACHE_TTL_MS = 60_000;

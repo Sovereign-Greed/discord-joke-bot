@@ -10,6 +10,7 @@ import {
 import { MENTION_NONE } from '../constants/safeMentions.js';
 import { isDirectedAtBot } from '../guards/directedAtBot.js';
 import { pickDirectedBotInsultReply } from '../services/botInsultReply.js';
+import { matchDbChatTrigger } from '../services/matchDbChatTrigger.js';
 import { matchTextTriggerReply } from '../services/matchTextTrigger.js';
 import { parseNameIntro } from '../services/parseNameIntro.js';
 import { allowRateLimit } from '../services/simpleRateLimiter.js';
@@ -58,6 +59,12 @@ export async function handleMessageCreate(message) {
 	const insultReply = pickDirectedBotInsultReply(message, normalized);
 	if (insultReply) {
 		await message.channel.send({ content: insultReply, ...sendOpts });
+		return;
+	}
+
+	const dbReply = await matchDbChatTrigger(message.guildId, normalized);
+	if (dbReply) {
+		await message.channel.send({ content: dbReply, ...sendOpts });
 		return;
 	}
 

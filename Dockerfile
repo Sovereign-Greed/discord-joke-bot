@@ -6,9 +6,13 @@ WORKDIR /app
 # Tini-style init for clean SIGTERM handling (Discord.js disconnects more predictably).
 RUN apk add --no-cache dumb-init
 
-# Install production dependencies only (deterministic installs).
+# Install deps (need prisma CLI once to generate the client), then prune to production.
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+COPY prisma ./prisma
+RUN npm ci \
+	&& npx prisma generate \
+	&& npm prune --omit=dev \
+	&& npm cache clean --force
 
 # App source (assets/, src/, scripts/, etc.)
 COPY . .
