@@ -34,9 +34,10 @@ export async function execute(interaction) {
 		return;
 	}
 
-	const lines = enabled.map(
-		(r) => `• **${capitalizePattern(r.pattern)}** (\`${r.pattern}\`) — ${r.replyCount} reply${r.replyCount === 1 ? '' : 'ies'}`,
-	);
+	const lines = enabled.map((r) => {
+		const replyLabel = r.replyCount === 1 ? '1 reply' : `${r.replyCount} replies`;
+		return `• **${capitalizePattern(r.pattern)}** (\`${r.pattern}\`) — ${replyLabel}`;
+	});
 
 	const embed = new EmbedBuilder()
 		.setTitle('Friend patterns')

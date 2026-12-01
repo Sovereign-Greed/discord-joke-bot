@@ -103,7 +103,9 @@ export async function execute(interaction) {
 		.setTitle(`${label} — replies`)
 		.setColor(0x5865F2)
 		.setDescription(body)
-		.setFooter({ text: `${result.replies.length} reply(ies) · Admins: /add-quote` });
+		.setFooter({
+			text: `${result.replies.length === 1 ? '1 reply' : `${result.replies.length} replies`} · Admins: /add-quote`,
+		});
 
 	await interaction.editReply({ embeds: [embed], allowedMentions: MENTION_NONE });
 }
