@@ -38,3 +38,6 @@ export const FRIEND_TRIGGER_PATTERN_MAX = 64;
 export const FRIEND_TRIGGER_REPLY_MAX = 300;
 export const FRIEND_TRIGGER_MUTATE_COOLDOWN_MS = 15_000;
 export const FRIEND_TRIGGER_CACHE_TTL_MS = 60_000;
+
+/** Per-user cooldown for `/add-quote` (community quote appends). */
+export const ADD_QUOTE_COOLDOWN_MS = 30_000;

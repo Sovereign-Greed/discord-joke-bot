@@ -3,11 +3,37 @@ import {
 	FRIEND_TRIGGER_PATTERN_MIN,
 	FRIEND_TRIGGER_REPLY_MAX,
 } from '../constants/limits.js';
+import { RESTRICTED_LANGUAGE } from '../constants/restrictedLanguage.js';
 
 /** Letters, numbers, spaces, and light punctuation suitable for chat patterns. */
 const PATTERN_RE = /^[a-z0-9]+(?:[a-z0-9 .'!?,:-]*[a-z0-9.!?])?$/i;
 
 const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF]/g;
+
+/**
+ * @param {string} text
+ * @returns {string | null} matched term, or null if clean
+ */
+export function findRestrictedLanguage(text) {
+	const lower = text.toLowerCase();
+	for (const term of RESTRICTED_LANGUAGE) {
+		const needle = term.toLowerCase().trim();
+		if (!needle) {
+			continue;
+		}
+		if (/\s/.test(needle)) {
+			if (lower.includes(needle)) {
+				return term;
+			}
+			continue;
+		}
+		const re = new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+		if (re.test(lower)) {
+			return term;
+		}
+	}
+	return null;
+}
 
 /**
  * Lowercase + trim; used for storage and matching (always case-insensitive).
@@ -96,6 +122,22 @@ export function sanitizeReply(raw) {
 	}
 	if (/https?:\/\//i.test(replyText)) {
 		return { ok: false, error: 'Reply cannot contain URLs.' };
+	}
+	// Block obvious SQL / script injection attempts (Prisma already parameterizes;
+	// this is defense-in-depth for user-facing quote text).
+	if (/;\s*(drop|delete|update|insert|alter|truncate|exec|union)\b/i.test(replyText)) {
+		return { ok: false, error: 'Reply looks like a database command and was rejected.' };
+	}
+	if (/--|\b(or|and)\b\s+['"]?\d+['"]?\s*=\s*['"]?\d+/i.test(replyText)) {
+		return { ok: false, error: 'Reply looks like a database command and was rejected.' };
+	}
+
+	const banned = findRestrictedLanguage(replyText);
+	if (banned) {
+		return {
+			ok: false,
+			error: 'Reply contains restricted language. Edit the quote and try again.',
+		};
 	}
 
 	return { ok: true, replyText };

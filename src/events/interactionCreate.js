@@ -1,5 +1,5 @@
 import { Events } from 'discord.js';
-import { handleChatInputCommand } from '../commands/index.js';
+import { handleAutocomplete, handleChatInputCommand } from '../commands/index.js';
 import {
 	SLASH_RATE_MAX_PER_USER,
 	SLASH_RATE_WINDOW_MS,
@@ -16,6 +16,22 @@ export default {
 	 * @param {import('discord.js').BaseInteraction} interaction
 	 */
 	async execute(interaction) {
+		if (interaction.isAutocomplete()) {
+			try {
+				await handleAutocomplete(interaction);
+			}
+			catch (err) {
+				console.error('autocomplete failed:', err);
+				try {
+					await interaction.respond([]);
+				}
+				catch {
+					// ignore
+				}
+			}
+			return;
+		}
+
 		if (!interaction.isChatInputCommand()) {
 			return;
 		}

@@ -54,6 +54,27 @@ function triggerMatches(normalized, relaxed, trigger) {
 }
 
 /**
+ * Display form for a stored pattern: `zack` → `Zack`.
+ * @param {string} pattern
+ */
+export function capitalizePattern(pattern) {
+	const trimmed = pattern.trim();
+	if (!trimmed) {
+		return pattern;
+	}
+	return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+/**
+ * Chat response when a DB trigger matches: `Zack: cheese and doughnuts`
+ * @param {string} pattern
+ * @param {string} replyText
+ */
+export function formatFriendTriggerReply(pattern, replyText) {
+	return `${capitalizePattern(pattern)}: ${replyText}`;
+}
+
+/**
  * @param {Array<{ replyText: string, weight: number }>} replies
  * @returns {string | null}
  */
@@ -130,7 +151,11 @@ export async function matchDbChatTrigger(guildId, normalizedMessage) {
 	const relaxed = normalizedMessage.replace(/['’]/g, '');
 	for (const trigger of triggers) {
 		if (triggerMatches(normalizedMessage, relaxed, trigger)) {
-			return pickWeightedReply(trigger.replies);
+			const replyText = pickWeightedReply(trigger.replies);
+			if (!replyText) {
+				return null;
+			}
+			return formatFriendTriggerReply(trigger.pattern, replyText);
 		}
 	}
 	return null;

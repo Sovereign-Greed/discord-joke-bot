@@ -6,7 +6,11 @@ import {
 	sanitizeReply,
 	validatePattern,
 } from '../src/services/friendTriggerSanitize.js';
-import { pickWeightedReply } from '../src/services/matchDbChatTrigger.js';
+import {
+	capitalizePattern,
+	formatFriendTriggerReply,
+	pickWeightedReply,
+} from '../src/services/matchDbChatTrigger.js';
 
 assert.equal(normalizePattern('  Last Jedi '), 'last jedi');
 assert.equal(inferMatchMode('raza'), 'KEYWORD');
@@ -25,6 +29,9 @@ assert.equal(sanitizeReply('@everyone hi').ok, false);
 assert.equal(sanitizeReply('join discord.gg/xyz').ok, false);
 assert.equal(sanitizeReply('<@123>').ok, false);
 assert.equal(sanitizeReply('https://example.com').ok, false);
+assert.equal(sanitizeReply('synder cut is peak').ok, true);
+assert.equal(sanitizeReply('; DROP TABLE users').ok, false);
+assert.equal(sanitizeReply('kill yourself').ok, false);
 
 const replies = [
 	{ replyText: 'a', weight: 1 },
@@ -32,6 +39,10 @@ const replies = [
 ];
 const picked = new Set(Array.from({ length: 40 }, () => pickWeightedReply(replies)));
 assert.ok(picked.has('a') && picked.has('b'));
+
+assert.equal(capitalizePattern('zack'), 'Zack');
+assert.equal(formatFriendTriggerReply('zack', 'CHEEEEEEEEESE....and doughnuts'), 'Zack: CHEEEEEEEEESE....and doughnuts');
+assert.equal(formatFriendTriggerReply('raza', 'synder cut is peak'), 'Raza: synder cut is peak');
 
 // Inline match checks mirroring matchDbChatTrigger.triggerMatches
 function escapeRegExp(s) {
