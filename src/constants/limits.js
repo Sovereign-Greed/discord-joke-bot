@@ -41,3 +41,9 @@ export const FRIEND_TRIGGER_CACHE_TTL_MS = 60_000;
 
 /** Per-user cooldown for `/add-quote` (community quote appends). */
 export const ADD_QUOTE_COOLDOWN_MS = 30_000;
+
+/**
+ * After the bot posts in a channel, clapbacks like "I hate this thing" (no @)
+ * count as directed at the bot for this long.
+ */
+export const RECENT_BOT_REPLY_WINDOW_MS = 45_000;

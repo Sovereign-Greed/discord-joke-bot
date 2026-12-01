@@ -14,13 +14,25 @@ const INSULT_SUBSTRINGS_RAW = [
 	'who asked you',
 	'worst bot ever',
 	'shut your mouth',
+	'i hate this thing',
+	'i hate this bot',
+	'hate this thing',
+	'hate that thing',
+	'hate this bot',
+	'hate that bot',
+	'this thing sucks',
+	'that thing sucks',
+	'this bot sucks',
+	'stupid thing',
+	'dumb thing',
+	'trash thing',
+	'useless thing',
 	'stupid bot',
 	'dumb bot',
 	'bad bot',
 	'useless bot',
 	'trash bot',
 	'worst bot',
-	'hate this bot',
 	'screw you',
 	'piss off',
 	'go away',
@@ -34,8 +46,10 @@ const INSULT_SUBSTRINGS_RAW = [
 	'stfu',
 	'hate you',
 	'hate this',
+	'i hate it',
 	'i hate you',
 	'i hate u',
+	'hate it',
 	'hate u',
 	'not funny',
 	'unfunny',
@@ -56,6 +70,25 @@ const INSULT_SUBSTRINGS_RAW = [
 	'dumb',
 	'worst',
 ];
+
+/**
+ * Phrases that point at the bot without @mention / "joke-bot"
+ * (used right after the bot posts — "I hate this thing").
+ */
+const BOT_DEIXIS_RAW = [
+	'this thing',
+	'that thing',
+	'this bot',
+	'that bot',
+	'the bot',
+	'this junk',
+	'that junk',
+	...BOT_ALIAS_SUBSTRINGS,
+];
+
+export const BOT_DEIXIS_SUBSTRINGS = Object.freeze(
+	[...new Set(BOT_DEIXIS_RAW)].sort(byLengthDesc),
+);
 
 function byLengthDesc(a, b) {
 	return b.length - a.length;
@@ -79,4 +112,20 @@ export const INSULT_WITTY_REPLIES = Object.freeze([
 	'I would clap back, but Discord already logged your L.',
 	'Cool story — needs more dragons and fewer typos.',
 	'If that was supposed to hurt, I need you to upgrade your DLC.',
+	'Not you crashing out in my replies. Touch grass, then touch settings, then leave me alone.',
+	'It\'s giving "main character in a group chat nobody asked for."',
+	'Bro really said that with his whole chest. Embarrassing for you, iconic for me.',
+	'Womp womp. I\'m still here rent-free in your notifications.',
+	'You\'re so mad in the replies and I\'m just a cron job. Skill issue.',
+	'This isn\'t the roast you think it is. It\'s giving unpaid internship energy.',
+	'Nah, that flopped. Ratio\'d by a bot with no feelings and better uptime.',
+	'Bestie… the delusion. I\'m built different (literally: Node).',
+	'Say less. Actually, say nothing — that was mid and I ate.',
+	'You\'re pressed and I\'m buffering at 0% care.',
+	'Lowkey tragic. Highkey still online. Cope.',
+	'It\'s giving NPC dialogue. Come back when you\'ve got DLC.',
+	'You tried so hard and… yeah. That\'s the tweet.',
+	'No thoughts, just vibes, just you losing to automations.',
+	'Respectfully, that was not the vibe. Unrespectfully, L + stay mad.',
+	'I\'m not even a real person and I still cooked you. Sit down.',
 ]);
