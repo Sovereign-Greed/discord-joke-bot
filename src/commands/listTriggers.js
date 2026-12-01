@@ -14,7 +14,12 @@ function formatInline(items) {
 	return items.map((x) => `\`${x}\``).join(', ');
 }
 
+/**
+ * @param {import('discord.js').ChatInputCommandInteraction} interaction
+ */
 export async function execute(interaction) {
+	await interaction.deferReply({ flags: EPHEMERAL });
+
 	const textTriggers = TEXT_TRIGGERS.map((t) => t.match);
 
 	/** @type {string[]} */
@@ -30,7 +35,7 @@ export async function execute(interaction) {
 	}
 
 	const sections = [
-		'**Slash (anyone):** `/cat` · `/joke` · `/roll` · `/spell` · `/monster`',
+		'**Slash help:** `/help` · patterns: `/list-patterns` · replies: `/list-replies`',
 		`**Hello**: exact \`${HELLO_TRIGGER}\``,
 		`**Greeting joke-bot**: ${formatInline(DIRECTED_GREETING_PREFIXES)} + (mention or “joke bot”)`,
 		`**Name intro**: ${formatInline(NAME_INTRO_TRIGGERS)} + a name`,
@@ -45,14 +50,15 @@ export async function execute(interaction) {
 		.addFields(
 			{
 				name: 'Friend triggers',
-				value: friendPatterns.map((t) => `\`${t}\``).join(' · ').slice(0, 1024) || '_None for this server — admins: `/friend-trigger add`_',
+				value: friendPatterns.map((t) => `\`${t}\``).join(' · ').slice(0, 1024)
+					|| '_None for this server — see `/list-patterns`_',
 			},
 			{
 				name: 'Keyword triggers',
 				value: textTriggers.map((t) => `\`${t}\``).join(' · ').slice(0, 1024) || '_None_',
 			},
 		)
-		.setFooter({ text: 'These are message-based triggers, not slash commands.' });
+		.setFooter({ text: 'Message triggers (type in chat). Slash overview: /help' });
 
-	await interaction.reply({ embeds: [embed], flags: EPHEMERAL, allowedMentions: MENTION_NONE });
+	await interaction.editReply({ embeds: [embed], allowedMentions: MENTION_NONE });
 }

@@ -101,7 +101,10 @@ export async function addReplyToExisting(guildId, patternRaw, replyRaw, weight =
 		select: { id: true },
 	});
 	if (!existing) {
-		return { ok: false, error: `No trigger found for \`${patternResult.pattern}\`. Use **add** to create it.` };
+		return {
+			ok: false,
+			error: `No trigger found for \`${patternResult.pattern}\`. Check \`/list-patterns\` (new patterns are seeded, not created via slash).`,
+		};
 	}
 	return addFriendTriggerReply(guildId, patternRaw, replyRaw, weight);
 }
@@ -192,4 +195,41 @@ export async function listFriendTriggers(guildId) {
 		replyCount: r._count.replies,
 		enabled: r.enabled,
 	}));
+}
+
+/**
+ * @param {string} guildId
+ * @param {string} patternRaw
+ * @returns {Promise<{ ok: true, pattern: string, replies: Array<{ replyText: string, weight: number }> } | { ok: false, error: string }>}
+ */
+export async function listFriendTriggerReplies(guildId, patternRaw) {
+	const patternResult = validatePattern(patternRaw);
+	if (!patternResult.ok) {
+		return patternResult;
+	}
+	const { pattern } = patternResult;
+	const prisma = getPrisma();
+	const existing = await prisma.discordChatTrigger.findFirst({
+		where: { guildId, pattern },
+		include: {
+			replies: {
+				select: { replyText: true, weight: true },
+				orderBy: { createdAt: 'asc' },
+			},
+		},
+	});
+	if (!existing) {
+		return {
+			ok: false,
+			error: `No pattern \`${pattern}\` for this server. Check \`/list-patterns\`.`,
+		};
+	}
+	return {
+		ok: true,
+		pattern,
+		replies: existing.replies.map((r) => ({
+			replyText: r.replyText,
+			weight: r.weight,
+		})),
+	};
 }

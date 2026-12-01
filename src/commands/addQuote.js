@@ -1,4 +1,4 @@
-import { ChannelType, SlashCommandBuilder } from 'discord.js';
+import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import {
 	ADD_QUOTE_COOLDOWN_MS,
 	FRIEND_TRIGGER_PATTERN_MAX,
@@ -6,6 +6,7 @@ import {
 } from '../constants/limits.js';
 import { EPHEMERAL } from '../constants/discordFlags.js';
 import { MENTION_NONE } from '../constants/safeMentions.js';
+import { isAdminMember } from '../guards/admin.js';
 import { capitalizePattern } from '../services/matchDbChatTrigger.js';
 import { tryConsumeCooldown } from '../services/commandCooldown.js';
 import {
@@ -15,11 +16,12 @@ import {
 
 export const data = new SlashCommandBuilder()
 	.setName('add-quote')
-	.setDescription('Add a quote (reply line) to an existing friend trigger')
+	.setDescription('Admin: add a quote — see /list-patterns and /list-replies first')
+	.setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
 	.addStringOption((opt) =>
 		opt
 			.setName('pattern')
-			.setDescription('Existing trigger pattern (e.g. raza, zack)')
+			.setDescription('Existing pattern from /list-patterns')
 			.setRequired(true)
 			.setMinLength(3)
 			.setMaxLength(FRIEND_TRIGGER_PATTERN_MAX)
@@ -28,7 +30,7 @@ export const data = new SlashCommandBuilder()
 	.addStringOption((opt) =>
 		opt
 			.setName('quote')
-			.setDescription('Quote text to rotate in when the pattern matches')
+			.setDescription('New reply line (check /list-replies to avoid duplicates)')
 			.setRequired(true)
 			.setMinLength(1)
 			.setMaxLength(FRIEND_TRIGGER_REPLY_MAX),
@@ -82,6 +84,15 @@ export async function execute(interaction) {
 		return;
 	}
 
+	if (!isAdminMember(interaction)) {
+		await interaction.reply({
+			content: 'Restricted: only admins can use `/add-quote`. Browse with `/list-patterns` and `/list-replies`.',
+			flags: EPHEMERAL,
+			allowedMentions: MENTION_NONE,
+		});
+		return;
+	}
+
 	const guildId = interaction.guildId;
 	const cooldown = tryConsumeCooldown(
 		`${guildId}:${interaction.user.id}:add-quote`,
@@ -97,6 +108,8 @@ export async function execute(interaction) {
 		return;
 	}
 
+	await interaction.deferReply({ flags: EPHEMERAL });
+
 	const pattern = interaction.options.getString('pattern', true);
 	const quote = interaction.options.getString('quote', true);
 
@@ -104,9 +117,8 @@ export async function execute(interaction) {
 	// Never creates triggers, never deletes, never runs raw SQL.
 	const result = await addReplyToExisting(guildId, pattern, quote, 1);
 	if (!result.ok) {
-		await interaction.reply({
+		await interaction.editReply({
 			content: result.error,
-			flags: EPHEMERAL,
 			allowedMentions: MENTION_NONE,
 		});
 		return;
@@ -116,9 +128,11 @@ export async function execute(interaction) {
 		`add-quote guild=${guildId} user=${interaction.user.id} pattern=${result.pattern} replies=${result.replyCount}`,
 	);
 
-	await interaction.reply({
-		content: `Added a quote to **${capitalizePattern(result.pattern)}** (now ${result.replyCount} quotes). It will show as \`${capitalizePattern(result.pattern)}: …\` when triggered.`,
-		flags: EPHEMERAL,
+	await interaction.editReply({
+		content: [
+			`Added a quote to **${capitalizePattern(result.pattern)}** (now ${result.replyCount} quotes).`,
+			'Tip: browse names with `/list-patterns`, and see current lines with `/list-replies` before adding more.',
+		].join('\n'),
 		allowedMentions: MENTION_NONE,
 	});
 }

@@ -1,5 +1,7 @@
 import * as help from './help.js';
 import * as listTriggers from './listTriggers.js';
+import * as listPatterns from './listPatterns.js';
+import * as listReplies from './listReplies.js';
 import * as friendTrigger from './friendTrigger.js';
 import * as addQuote from './addQuote.js';
 import * as cat from './cat.js';
@@ -24,6 +26,8 @@ import { MENTION_NONE } from '../constants/safeMentions.js';
 const modules = [
 	help,
 	listTriggers,
+	listPatterns,
+	listReplies,
 	friendTrigger,
 	addQuote,
 	cat,

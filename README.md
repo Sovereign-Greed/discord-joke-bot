@@ -105,7 +105,10 @@ If slash commands never appear in a guild, generate a **new** invite with **`app
 |---------|----------------|--------------|
 | `/help` | Everyone | Lists registered slash commands. |
 | `/list-triggers` | Everyone (ephemeral) | Summarizes **message** triggers and points at `/cat` / `/joke`. |
-| `/add-quote` | Everyone (ephemeral) | Append a quote to an **existing** friend-name pattern (moderated). |
+| `/list-patterns` | Everyone (ephemeral) | Lists friend-trigger patterns for this server. |
+| `/list-replies` | Everyone (ephemeral) | Lists reply quotes for a chosen pattern. |
+| `/add-quote` | **Admin** (ephemeral) | Append a quote to an **existing** pattern — check `/list-patterns` and `/list-replies` first. |
+| `/friend-trigger` | **Admin** | `delete` / `delete-reply` only (create/list moved to seed + `/list-*` / `/add-quote`). |
 | `/cat` | Everyone | Random cat image (Cat API). |
 | `/joke` | Everyone | Random one-liner (JokeAPI). |
 | `/roll` | Everyone | Roll dice (supports `notation` like `2d6+3`); **adv/dis** rolls the pool twice and keeps the higher/lower **total**. Optional nat-1 jokes if `BAD_ROLLER_NAME` is set (see **Personalization**). |
@@ -132,8 +135,9 @@ These are the main places to customize without rewriting the whole bot:
 
 1. **Friend-name triggers (Neon DB)** — Per-guild patterns with **multiple rotating replies** (weighted random).  
    - Seed classics: set `DISCORD_DATABASE_URL` and `FRIEND_TRIGGER_GUILD_ID`, then `npm run seed:friend-triggers` (idempotent; see `scripts/seed-friend-triggers.mjs`).  
-   - Community quotes: **`/add-quote`** — any member can append a quote to an **existing** pattern (autocomplete). Cooldown + sanitization + restricted-language list (`src/constants/restrictedLanguage.js`). Cannot create/delete patterns.  
-   - Admin manage: `/friend-trigger add` / `add-reply` / `delete-reply` / `list`.  
+   - Browse: **`/list-patterns`**, then **`/list-replies`** for a name.  
+   - Admin quotes: **`/add-quote`** — append to an **existing** pattern (autocomplete). Cooldown + sanitization + restricted-language list (`src/constants/restrictedLanguage.js`).  
+   - Admin delete: `/friend-trigger delete` / `delete-reply`. Pattern create stays on seed (`npm run seed:friend-triggers`) for now. 
    - Chat a name (e.g. `raza`) → replies as `Raza: …`.  
    - Do **not** put friend-name gags in `src/constants/replies.js`.
 
