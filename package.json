@@ -25,6 +25,10 @@
     "check-env": "node src/check-env.js",
     "env:init": "node scripts/init-env.js",
     "deploy-commands": "node scripts/deploy-commands.js",
+    "prisma:generate": "prisma generate",
+    "prisma:pull": "prisma db pull",
+    "prisma:smoke": "node scripts/prisma-smoke.mjs",
+    "seed:friend-triggers": "node scripts/seed-friend-triggers.mjs",
     "prestart": "node src/check-env.js"
   },
   "engines": {
@@ -35,6 +39,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@prisma/client": "^6.19.3",
     "axios": "^1.7.9",
     "discord.js": "^14.26.3",
     "dotenv": "^16.4.7",
@@ -46,6 +51,7 @@
     "@babel/preset-env": "^7.26.7",
     "@eslint/js": "^9.19.0",
     "eslint": "^9.19.0",
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.9",
+    "prisma": "^6.19.3"
   }
 }

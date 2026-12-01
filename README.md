@@ -105,6 +105,10 @@ If slash commands never appear in a guild, generate a **new** invite with **`app
 |---------|----------------|--------------|
 | `/help` | Everyone | Lists registered slash commands. |
 | `/list-triggers` | Everyone (ephemeral) | Summarizes **message** triggers and points at `/cat` / `/joke`. |
+| `/list-patterns` | Everyone (ephemeral) | Lists friend-trigger patterns for this server. |
+| `/list-replies` | Everyone (ephemeral) | Lists reply quotes for a chosen pattern. |
+| `/add-quote` | **Admin** (ephemeral) | Append a quote to an **existing** pattern — check `/list-patterns` and `/list-replies` first. |
+| `/friend-trigger` | **Admin** | `delete` / `delete-reply` only (create/list moved to seed + `/list-*` / `/add-quote`). |
 | `/cat` | Everyone | Random cat image (Cat API). |
 | `/joke` | Everyone | Random one-liner (JokeAPI). |
 | `/roll` | Everyone | Roll dice (supports `notation` like `2d6+3`); **adv/dis** rolls the pool twice and keeps the higher/lower **total**. Optional nat-1 jokes if `BAD_ROLLER_NAME` is set (see **Personalization**). |
@@ -129,31 +133,39 @@ To edit behavior, see **Personalization** below.
 
 These are the main places to customize without rewriting the whole bot:
 
-1. **Keyword replies and meme lines** — `src/constants/replies.js`  
+1. **Friend-name triggers (Neon DB)** — Per-guild patterns with **multiple rotating replies** (weighted random).  
+   - Seed classics: set `DISCORD_DATABASE_URL` and `FRIEND_TRIGGER_GUILD_ID`, then `npm run seed:friend-triggers` (idempotent; see `scripts/seed-friend-triggers.mjs`).  
+   - Browse: **`/list-patterns`**, then **`/list-replies`** for a name.  
+   - Admin quotes: **`/add-quote`** — append to an **existing** pattern (autocomplete). Cooldown + sanitization + restricted-language list (`src/constants/restrictedLanguage.js`).  
+   - Admin delete: `/friend-trigger delete` / `delete-reply`. Pattern create stays on seed (`npm run seed:friend-triggers`) for now. 
+   - Chat a name (e.g. `raza`) → replies as `Raza: …`.  
+   - Do **not** put friend-name gags in `src/constants/replies.js`.
+
+2. **Keyword replies and meme lines** — `src/constants/replies.js`  
    Add or change `{ match, reply }` entries. Single-word matches use **whole-word** matching; phrases with spaces use substring rules (see code comments).
 
-2. **Name-intro prefixes** (`im` / `i’m` / `i am`) — `src/constants/triggers.js`
+3. **Name-intro prefixes** (`im` / `i’m` / `i am`) — `src/constants/triggers.js`
 
-3. **Greeting words** (hi / hey / hello to the bot) — `src/constants/phrases.js`
+4. **Greeting words** (hi / hey / hello to the bot) — `src/constants/phrases.js`
 
-4. **Directed insult replies** — `src/constants/botInsults.js` (word lists and witty lines).
+5. **Directed insult replies** — `src/constants/botInsults.js` (word lists and witty lines).
 
-5. **Role names used by commands** — `src/constants/roles.js`  
+6. **Role names used by commands** — `src/constants/roles.js`  
    - Default **Admin** gate for `/timer` and `/check-dnd-availability` (also accepts **Administrator** permission).  
    - Default **`Players`** role for D&D pings. Align these names with your server or change the constants.
 
-6. **Limits** (timeouts, cooldowns) — `src/constants/limits.js`
+7. **Limits** (timeouts, cooldowns) — `src/constants/limits.js`
 
-7. **`/roll` friend who rolls badly** — Set `BAD_ROLLER_NAME` in `.env` (e.g. a friend’s first name). On a **natural 1** on a single **d20**, the bot may add a lighthearted line that uses that name. If `BAD_ROLLER_NAME` is **unset or empty**, those nat-1 lines are **disabled** (no extra text for nat 1). To change the jokes themselves, edit the `NAT1_FRIEND_LINES` array in `src/services/diceRoll.js`: each string can include `{name}` where the env value should appear.
+8. **`/roll` friend who rolls badly** — Set `BAD_ROLLER_NAME` in `.env` (e.g. a friend’s first name). On a **natural 1** on a single **d20**, the bot may add a lighthearted line that uses that name. If `BAD_ROLLER_NAME` is **unset or empty**, those nat-1 lines are **disabled** (no extra text for nat 1). To change the jokes themselves, edit the `NAT1_FRIEND_LINES` array in `src/services/diceRoll.js`: each string can include `{name}` where the env value should appear.
 
-8. **`/roll` input tips**  
+9. **`/roll` input tips**  
    - Use `notation` for quick rolls: `2d6+3`, `d20-1`, `4d8`  
    - Or use `die` + `count` + `modifier`  
    - Set `mode` to `advantage` / `disadvantage` to roll the whole pool twice and keep the better/worse total.
 
-9. **Server integration UI** — In Discord: **Server Settings → Integrations → your bot** to tweak which roles can use which slash commands in that server (overrides are per-guild).
+10. **Server integration UI** — In Discord: **Server Settings → Integrations → your bot** to tweak which roles can use which slash commands in that server (overrides are per-guild).
 
-10. **Fork-only ideas** — Swap API base URLs in `src/constants/endpoints.js`, adjust embed colors in command files, or add new slash commands under `src/commands/` and register them in `src/commands/index.js`, then run **`npm run deploy-commands`** again.
+11. **Fork-only ideas** — Swap API base URLs in `src/constants/endpoints.js`, adjust embed colors in command files, or add new slash commands under `src/commands/` and register them in `src/commands/index.js`, then run **`npm run deploy-commands`** again.
 
 ---
 

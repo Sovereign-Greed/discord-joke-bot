@@ -3,21 +3,14 @@
  * (matcher also tries an apostrophe-stripped form so spelling variants still hit).
  * Triggers are sorted longest-first so shorter phrases do not steal matches.
  *
+ * Friend-name gags live in Neon (`DiscordChatTrigger`) and are managed with
+ * `/friend-trigger` — do not put them here.
+ *
  * @typedef {{ match: string, reply: string }} TextTriggerReply
  */
 
 /** @type {TextTriggerReply[]} */
 const TEXT_TRIGGER_REPLIES = [
-	// Friends / in-jokes
-	{ match: 'raza', reply: 'Raza be like: synder cut is peak' },
-	{ match: 'zack', reply: 'Zack be like: CHEEEEEEEEESE....and doughnuts' },
-	{ match: 'nina', reply: 'Nina be like: I met obama at my HOA meeting' },
-	{ match: 'santy', reply: 'Santy be like: there is a cave that killed 200 people, lets go!' },
-	{ match: 'kimo', reply: 'Kimo be like: Quartertillias XD' },
-	{ match: 'danny', reply: 'Danny be like: Hey guys...breakfast is wack yo' },
-	{ match: 'mary', reply: 'Mary be like: OMG my heart is like so full rn' },
-	{ match: 'jade', reply: 'Jade be like: This furthers my agenda' },
-
 	// One-liners / server bits
 	{ match: 'guess what', reply: 'chicken butt' },
 	{ match: 'apples', reply: 'Well I got her number, how\'d you like them apples' },

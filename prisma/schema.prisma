@@ -1,0 +1,78 @@
+// Discord-bot-only Prisma schema (schema: discord).
+// Source of truth for DDL remains optcg-app migrations.
+// Sync with: npx prisma db pull && npx prisma generate
+// Do NOT use prisma db push / migrate — discord_bot is DML-only (no DROP).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DISCORD_DATABASE_URL")
+  schemas  = ["discord"]
+}
+
+model DiscordUserPreferences {
+  id            String                      @id @default(cuid())
+  guildId       String                      @map("guild_id")
+  discordUserId String                      @map("discord_user_id")
+  timezone      String
+  createdAt     DateTime                    @default(now()) @map("created_at")
+  updatedAt     DateTime                    @updatedAt @map("updated_at")
+  windows       DiscordAvailabilityWindow[]
+
+  @@unique([guildId, discordUserId])
+  @@map("discord_user_preferences")
+  @@schema("discord")
+}
+
+model DiscordAvailabilityWindow {
+  id           String                 @id @default(cuid())
+  preferenceId String                 @map("preference_id")
+  dayOfWeek    Int                    @map("day_of_week")
+  startMinute  Int                    @map("start_minute")
+  endMinute    Int                    @map("end_minute")
+  preference   DiscordUserPreferences @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+
+  @@unique([preferenceId, dayOfWeek, startMinute, endMinute])
+  @@map("discord_availability_windows")
+  @@schema("discord")
+}
+
+model DiscordChatTrigger {
+  id            String                    @id @default(cuid())
+  guildId       String                    @map("guild_id")
+  pattern       String
+  matchMode     DiscordChatMatchMode      @default(SUBSTRING) @map("match_mode")
+  caseSensitive Boolean                   @default(false) @map("case_sensitive")
+  enabled       Boolean                   @default(true)
+  createdAt     DateTime                  @default(now()) @map("created_at")
+  updatedAt     DateTime                  @updatedAt @map("updated_at")
+  replies       DiscordChatTriggerReply[]
+
+  @@index([guildId, enabled])
+  @@map("discord_chat_triggers")
+  @@schema("discord")
+}
+
+model DiscordChatTriggerReply {
+  id        String             @id @default(cuid())
+  triggerId String             @map("trigger_id")
+  replyText String             @map("reply_text")
+  weight    Int                @default(1)
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
+  trigger   DiscordChatTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+
+  @@index([triggerId])
+  @@map("discord_chat_trigger_replies")
+  @@schema("discord")
+}
+
+enum DiscordChatMatchMode {
+  SUBSTRING
+  KEYWORD
+
+  @@schema("discord")
+}
